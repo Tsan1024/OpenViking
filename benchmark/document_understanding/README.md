@@ -25,8 +25,7 @@ benchmark/document_understanding/
 │   ├── omnidocbench.jsonl
 │   ├── pages.jsonl              # single-page smoke example
 │   └── puredocbench/{clean,digital,real}.jsonl
-├── docs/                        # detailed notes and reproducibility logs
-└── tests/                       # parse-stage regression tests
+├── docs/                        # detailed guides
 ```
 
 ## Datasets

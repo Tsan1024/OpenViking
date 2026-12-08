@@ -25,8 +25,7 @@ benchmark/document_understanding/
 │   ├── omnidocbench.jsonl
 │   ├── pages.jsonl              # 单页示例
 │   └── puredocbench/{clean,digital,real}.jsonl
-├── docs/                        # 详细说明与复现记录
-└── tests/                       # 解析阶段回归测试
+├── docs/                        # 详细说明
 ```
 
 ## 评测集一览
