@@ -14,6 +14,7 @@ except ImportError:
     yaml = None
 
 ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / 'scripts'
 IMAGE = 'ghcr.io/zeng-weijun/omnidocbench-eval:repro-ubuntu2204'
 
 
@@ -63,7 +64,7 @@ def main():
         evaluator_sources={str(p.relative_to(args.repo)):sha(p) for p in
             [args.repo/'pdf_validation.py', *sorted((args.repo/'src').rglob('*.py'))]},
         config_sha256=sha(run/'eval.yaml'),
-        cdm_preflight_sha256=sha(ROOT/'cdm_preflight.py'),
+        cdm_preflight_sha256=sha(SCRIPTS/'cdm_preflight.py'),
         image=None if local else args.image)
     def save():
         (run/'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
@@ -74,7 +75,7 @@ def main():
     env = os.environ.copy()
     if local:
         env['PYTHONPATH'] = str(args.repo)
-        commands = [[sys.executable, str(ROOT/'cdm_preflight.py')],
+        commands = [[sys.executable, str(SCRIPTS/'cdm_preflight.py')],
                     [sys.executable, str(args.repo/'pdf_validation.py'), '--config', str(run/'eval.yaml')]]
     else:
         manifest['status'] = 'resolving_runtime'
@@ -89,7 +90,7 @@ def main():
         manifest['image_id'] = image_info['Id']
         manifest['image_digests'] = image_info.get('RepoDigests')
         base = ['docker','run','--rm','--entrypoint','bash',
-            '-v',f'{args.repo}:/eval_repo:ro','-v',f'{ROOT}/cdm_preflight.py:/cdm_preflight.py:ro',
+            '-v',f'{args.repo}:/eval_repo:ro','-v',f'{SCRIPTS}/cdm_preflight.py:/cdm_preflight.py:ro',
             '-v',f'{args.gt}:/data/gt.json:ro','-v',f'{args.pred}:/data/pred:ro',
             '-v',f'{run}:/out','-e','PYTHONPATH=/eval_repo','-e','CDM_SAVE_VIS=0',
             '-w','/out',image_info['Id'],'-c']
@@ -106,7 +107,7 @@ def main():
             raise RuntimeError('Input changed during evaluation')
         if any(sha(args.repo/name) != digest for name,digest in manifest['evaluator_sources'].items()):
             raise RuntimeError('Evaluator source changed during evaluation')
-        if sha(run/'eval.yaml') != manifest['config_sha256'] or sha(ROOT/'cdm_preflight.py') != manifest['cdm_preflight_sha256']:
+        if sha(run/'eval.yaml') != manifest['config_sha256'] or sha(SCRIPTS/'cdm_preflight.py') != manifest['cdm_preflight_sha256']:
             raise RuntimeError('Evaluation configuration or CDM self-check changed during evaluation')
         prefix = args.pred.name if local else 'pred'
         result = json.loads((run/'result'/f'{prefix}_quick_match_metric_result.json').read_text())
